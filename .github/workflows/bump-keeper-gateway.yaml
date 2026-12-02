@@ -1,0 +1,168 @@
+# Open a PR that bumps the keeper-gateway chart to the newest Keeper Gateway release.
+#
+# TRIGGERS:
+#   - repository_dispatch `gateway-released`: sent by the Gateway's production release
+#     job with client_payload.version = the released version
+#   - schedule: daily safety net; reads the version behind keeper/gateway:latest on
+#     Docker Hub, so a missed dispatch is caught within a day
+#   - workflow_dispatch: run by hand, optionally with an explicit version
+#
+# The PR is not merged automatically: merging to main publishes the chart.
+# PRs opened with GITHUB_TOKEN do not start other workflows, so this workflow runs
+# the same lint and README checks as Release Charts before it opens the PR.
+
+name: Bump keeper-gateway
+
+on:
+  repository_dispatch:
+    types: [gateway-released]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Gateway version (X.Y.Z). Empty = the version behind keeper/gateway:latest"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: bump-keeper-gateway
+  cancel-in-progress: false
+
+jobs:
+  bump:
+    name: Bump keeper-gateway chart
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Resolve Gateway version
+        id: target
+        env:
+          DISPATCH_VERSION: ${{ github.event.client_payload.version }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          version="${DISPATCH_VERSION:-$INPUT_VERSION}"
+          if [ -z "$version" ]; then
+            api=https://hub.docker.com/v2/repositories/keeper/gateway/tags
+            latest=$(curl -fsSL "$api/latest" | jq -r .digest)
+            # The X.Y.Z tag that shares the digest of :latest.
+            version=$(curl -fsSL "$api?page_size=100&ordering=last_updated" \
+              | jq -r --arg d "$latest" \
+                  '.results[] | select(.digest == $d) | .name | select(test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))' \
+              | sort -V | tail -n1)
+            if [ -z "$version" ]; then
+              echo "::error::no X.Y.Z tag on Docker Hub matches keeper/gateway:latest ($latest)"
+              exit 1
+            fi
+            echo "keeper/gateway:latest is $version"
+          fi
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$version' is not a release version (X.Y.Z)"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "branch=bot/keeper-gateway-$version" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if a PR for this version is already open
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.target.outputs.branch }}
+          VERSION: ${{ steps.target.outputs.version }}
+        run: |
+          # Ours, or a hand-made bump to the same version.
+          pr=$(gh pr list --state open --json url,headRefName,title \
+            -q '.[] | select(.headRefName == env.BRANCH or (.title | contains("appVersion to " + env.VERSION))) | .url' \
+            | head -n1)
+          if [ -n "$pr" ]; then
+            echo "Already open: $pr"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bump chart
+        id: bump
+        if: steps.existing.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.target.outputs.version }}
+        run: |
+          set +e
+          chart_version=$(.github/scripts/bump-keeper-gateway.sh "$VERSION")
+          rc=$?
+          set -e
+          case "$rc" in
+            0) echo "chart_version=$chart_version" >> "$GITHUB_OUTPUT" ;;
+            3) echo "skip=true" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$rc" ;;
+          esac
+
+      - name: Install Helm
+        if: steps.bump.outputs.chart_version
+        uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
+        with:
+          version: v3.14.0
+
+      - name: Lint and render
+        if: steps.bump.outputs.chart_version
+        env:
+          VERSION: ${{ steps.target.outputs.version }}
+        run: |
+          helm lint charts/keeper-gateway
+          image=$(helm template t charts/keeper-gateway \
+            --set gateway.acceptEula=Y --set gateway.config=eA== \
+            | grep -m1 'image: keeper/gateway:' | awk '{print $2}')
+          if [ "$image" != "keeper/gateway:$VERSION" ]; then
+            echo "::error::chart renders '$image', expected keeper/gateway:$VERSION"
+            exit 1
+          fi
+
+      - name: Open PR
+        if: steps.bump.outputs.chart_version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.target.outputs.version }}
+          CHART_VERSION: ${{ steps.bump.outputs.chart_version }}
+          BRANCH: ${{ steps.target.outputs.branch }}
+        run: |
+          title="chore(keeper-gateway): bump chart to ${CHART_VERSION}, appVersion to ${VERSION}"
+          repo="$GITHUB_REPOSITORY"
+          base=$(git rev-parse HEAD)
+
+          # Start the branch at main, replacing any leftover from an earlier closed PR.
+          if gh api "repos/$repo/git/ref/heads/$BRANCH" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$repo/git/refs/heads/$BRANCH" -f sha="$base" -F force=true > /dev/null
+          else
+            gh api -X POST "repos/$repo/git/refs" -f ref="refs/heads/$BRANCH" -f sha="$base" > /dev/null
+          fi
+
+          # main requires signed commits. A commit made through the API is signed by GitHub;
+          # a local `git commit` pushed with GITHUB_TOKEN is not.
+          jq -n \
+            --arg repo "$repo" --arg branch "$BRANCH" --arg head "$base" --arg msg "$title" \
+            --argjson additions "$(
+              for f in $(git diff --name-only); do
+                jq -n --arg path "$f" --arg contents "$(base64 -w0 "$f")" '{path: $path, contents: $contents}'
+              done | jq -s .)" \
+            '{query: "mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }",
+              variables: {input: {
+                branch: {repositoryNameWithOwner: $repo, branchName: $branch},
+                expectedHeadOid: $head,
+                message: {headline: $msg},
+                fileChanges: {additions: $additions}}}}' \
+            | gh api graphql --input - --jq '.data.createCommitOnBranch.commit.oid'
+          url=$(gh pr create --base main --head "$BRANCH" --title "$title" --body \
+            "Keeper Gateway ${VERSION} is released. This bumps the keeper-gateway chart to ${CHART_VERSION} so it deploys \`keeper/gateway:${VERSION}\` by default, and syncs the README chart table.
+
+          Opened by the Bump keeper-gateway workflow, which linted the chart and checked that it renders \`keeper/gateway:${VERSION}\`. Merging publishes the chart.")
+          echo "Opened $url"
+
+          # An older bump PR left open would conflict with this one; close it.
+          gh pr list --state open --json number,headRefName \
+            -q '.[] | select(.headRefName | startswith("bot/keeper-gateway-")) | select(.headRefName != env.BRANCH) | .number' \
+            | while read -r n; do
+                gh pr close "$n" --delete-branch --comment "Superseded by $url"
+              done
