@@ -5,6 +5,53 @@ entries:
       artifacthub.io/category: security
       artifacthub.io/changes: |
         - kind: changed
+          description: "Bump appVersion to 1.9.2 (Keeper Gateway)"
+      artifacthub.io/license: MIT
+      artifacthub.io/links: |
+        - name: Documentation
+          url: https://docs.keeper.io/en/keeperpam/privileged-access-manager/getting-started/gateways
+        - name: Docker Hub
+          url: https://hub.docker.com/r/keeper/gateway
+        - name: Support
+          url: https://www.keepersecurity.com/support.html
+      artifacthub.io/operator: "false"
+      artifacthub.io/prerelease: "false"
+    apiVersion: v2
+    appVersion: 1.9.2
+    created: "2026-12-10T22:06:38.22230873Z"
+    description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
+      for Keeper Security
+    digest: 146a2c0df29254dcc78647a8c321db6d25784cae50e579af235dafa1ee73ee43
+    home: https://www.keepersecurity.com
+    icon: https://keepersecurity.com/vault/images/keeper_icons/icon_rounded_256.png
+    keywords:
+    - keeper
+    - pam
+    - gateway
+    - remote-access
+    - rdp
+    - ssh
+    - vnc
+    - secret-rotation
+    - discovery
+    - security
+    - privileged-access
+    kubeVersion: '>=1.25.0-0'
+    maintainers:
+    - email: pam@keepersecurity.com
+      name: Keeper Security
+      url: https://www.keepersecurity.com
+    name: keeper-gateway
+    sources:
+    - https://github.com/Keeper-Security/helm-charts
+    type: application
+    urls:
+    - https://keeper-security.github.io/helm-charts/keeper-gateway-0.2.7.tgz
+    version: 0.2.7
+  - annotations:
+      artifacthub.io/category: security
+      artifacthub.io/changes: |
+        - kind: changed
           description: "Bump appVersion to 1.9.1 (Keeper Gateway)"
       artifacthub.io/license: MIT
       artifacthub.io/links: |
@@ -18,7 +65,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.9.1
-    created: "2026-12-02T20:22:51.340836788Z"
+    created: "2026-12-10T22:06:38.221354933Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: d6a04e9b3deef46aae7cf6b8458096cf900820d4a817775d724803fad15335f6
@@ -65,7 +112,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.8.10
-    created: "2026-12-02T20:22:51.339860717Z"
+    created: "2026-12-10T22:06:38.220142162Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: 7de10f6c7db692c0f4f7e099fa0fb9a66a1d59728d7b68c61e577974f7225f1b
@@ -112,7 +159,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.8.7
-    created: "2026-12-02T20:22:51.338863164Z"
+    created: "2026-12-10T22:06:38.219038604Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: 2df6a2fe649671197adce0969384e6157802a7ee52ac4fd2eba8945762e27784
@@ -159,7 +206,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.8.1
-    created: "2026-12-02T20:22:51.338180746Z"
+    created: "2026-12-10T22:06:38.218135813Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: 30c20a9cd009b809a98a38f0ee629774ef986d5ce1a42dd9b8ab897bec15eed5
@@ -224,7 +271,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.8.0
-    created: "2026-12-02T20:22:51.337493221Z"
+    created: "2026-12-10T22:06:38.217232011Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: b1b56304bd9ead828104a4e629679fe14b825717e87f409059f29137003e820f
@@ -287,7 +334,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.7.6
-    created: "2026-12-02T20:22:51.336772685Z"
+    created: "2026-12-10T22:06:38.216271114Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: 2b6ed9fb08a7564518a98a5fc02b7783dd896192197e58444f88ccd76c664ae4
@@ -348,7 +395,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.7.6
-    created: "2026-12-02T20:22:51.336035335Z"
+    created: "2026-12-10T22:06:38.215259962Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: a2f45869348b980428fd660c5dce9e7468dfd1665ad87f33ab6dcc50e5a5b6a8
@@ -413,7 +460,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.7.6
-    created: "2026-12-02T20:22:51.335044273Z"
+    created: "2026-12-10T22:06:38.213766033Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: 9371af399fd80ad0bc202e9bc9c7e0416af8e663c973ca4663a662da0847d21b
@@ -470,7 +517,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.7.6
-    created: "2026-12-02T20:22:51.334254463Z"
+    created: "2026-12-10T22:06:38.212807991Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: f17ebea89549f554323223553fb9ed4b2182271b2184433cc3f10f041479f13d
@@ -517,7 +564,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.7.6
-    created: "2026-12-02T20:22:51.333573097Z"
+    created: "2026-12-10T22:06:38.211896157Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: 823d7a4bb6379635a68ef8a7155e46bcc11bb9089856b0bcdd243932607efab0
@@ -564,7 +611,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 1.7.6
-    created: "2026-12-02T20:22:51.332854324Z"
+    created: "2026-12-10T22:06:38.210974989Z"
     description: Keeper PAM Gateway - Remote access, secret rotation, and discovery
       for Keeper Security
     digest: c45bc822413625a862110ca90e6a632b9be711c7e72c57ba8a72894b8ebb293f
@@ -616,7 +663,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 0.12.3
-    created: "2026-12-02T20:22:51.345221211Z"
+    created: "2026-12-10T22:06:38.228048133Z"
     description: Keeper Secrets Manager Kubernetes Injector - Inject secrets into
       pods at runtime
     digest: 076c1bf876d665900a9a1dc00c5d2b5f672558ac741299fe7f7d67ceef917a83
@@ -666,7 +713,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 0.12.2
-    created: "2026-12-02T20:22:51.344760477Z"
+    created: "2026-12-10T22:06:38.227461171Z"
     description: Keeper Secrets Manager Kubernetes Injector - Inject secrets into
       pods at runtime
     digest: 12abdca4dc50bcc548f9cf1519062c269c849863230ba6e1b2d26f22d1434316
@@ -718,7 +765,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 0.12.1
-    created: "2026-12-02T20:22:51.343955675Z"
+    created: "2026-12-10T22:06:38.226828852Z"
     description: Keeper Secrets Manager Kubernetes Injector - Inject secrets into
       pods at runtime
     digest: 0dfafbce3484428116b8c8f828ef9aee2ff79d54b7fdaddbfcb46a29b8161b1b
@@ -772,7 +819,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 0.12.0
-    created: "2026-12-02T20:22:51.343531416Z"
+    created: "2026-12-10T22:06:38.22588449Z"
     description: Keeper Secrets Manager Kubernetes Injector - Inject secrets into
       pods at runtime
     digest: 45cc81437c8ee965592425883357cdb4d44ed678a635bdf101f2933149618942
@@ -826,7 +873,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 0.11.3
-    created: "2026-12-02T20:22:51.343096712Z"
+    created: "2026-12-10T22:06:38.225186363Z"
     description: Keeper Secrets Manager Kubernetes Injector - Inject secrets into
       pods at runtime
     digest: 3d5d3c8488439e55a85af02069bd0fd3e04c76255ee86d64c89559e748e517bd
@@ -874,7 +921,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 0.11.2
-    created: "2026-12-02T20:22:51.342594786Z"
+    created: "2026-12-10T22:06:38.224615465Z"
     description: Keeper Secrets Manager Kubernetes Injector - Inject secrets into
       pods at runtime
     digest: 2d0a0e537daa988f84e3154820f68e4045db175030f4c8281e8d55f1170b04d4
@@ -922,7 +969,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 0.11.1
-    created: "2026-12-02T20:22:51.342177217Z"
+    created: "2026-12-10T22:06:38.224038809Z"
     description: Keeper Secrets Manager Kubernetes Injector - Inject secrets into
       pods at runtime
     digest: 834ca5906b262cab661db88986107c90ccefd0442187a78f1a6d6348d7ed9499
@@ -978,7 +1025,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 0.11.0
-    created: "2026-12-02T20:22:51.341739327Z"
+    created: "2026-12-10T22:06:38.223489153Z"
     description: Keeper Secrets Manager Kubernetes Injector - Inject secrets into
       pods at runtime
     digest: 5ab3f50142e4d03fa3a8f0fee508149d9dad3a696ae6b87fe39652c4973c9312
@@ -1024,7 +1071,7 @@ entries:
       artifacthub.io/prerelease: "false"
     apiVersion: v2
     appVersion: 0.10.0
-    created: "2026-12-02T20:22:51.341297071Z"
+    created: "2026-12-10T22:06:38.22290159Z"
     description: Keeper Secrets Manager Kubernetes Injector - Inject secrets into
       pods at runtime
     digest: b62a8b143c1b2146832b5b30ca35141126717ddb29ec969248aed89009958212
@@ -1051,4 +1098,4 @@ entries:
     urls:
     - https://keeper-security.github.io/helm-charts/keeper-injector-0.10.0.tgz
     version: 0.10.0
-generated: "2026-12-02T20:22:51.331972045Z"
+generated: "2026-12-10T22:06:38.209915065Z"
